@@ -40,7 +40,8 @@ zshrc = "activate"
 [tools]
 # Language runtimes and package tooling. Keep Node on its required LTS major;
 # "latest" would move to a newer major when the next LTS line is released.
-node = "26"
+node = "24"
+pnpm = "12"
 python = "3.14"
 uv = "latest"
 
@@ -49,6 +50,7 @@ uv = "latest"
 # The Claude desktop application remains a cask above.
 "npm:@anthropic-ai/claude-code" = { version = "latest", allow_builds = ["@anthropic-ai/claude-code"] }
 "npm:@earendil-works/pi-coding-agent" = "latest"
+"npm:@github/copilot" = "latest"
 "npm:@openai/codex" = "latest"
 "npm:opencode-ai" = { version = "latest", allow_builds = ["opencode-ai"] }
 "aqua:google-antigravity/antigravity-cli" = "latest"
@@ -58,6 +60,7 @@ uv = "latest"
 actionlint = "latest"
 awscli = "latest"
 bat = "latest"
+betterleaks = "latest"
 crane = "latest"
 d2 = "latest"
 delta = "latest"
@@ -76,6 +79,7 @@ kubectl = "latest"
 lazygit = "latest"
 neovim = "latest"
 ripgrep = "latest"
+stern = "latest"
 "aqua:aws/session-manager-plugin" = "latest"
 # Preserve the work machine's current version; mise's release-age policy still
 # hides this patch from the "latest" resolver.
