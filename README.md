@@ -15,15 +15,52 @@ Use the work-specific manifest on managed workstations:
 ./workstation-bootstrap.sh --work
 ```
 
-The older `mac-packages.sh`, `ubuntu-dev-bootstrap.sh`, and
-`fedora-dev-bootstrap.sh` names remain as compatibility wrappers.
+The older `mac-packages.sh` and `ubuntu-dev-bootstrap.sh` names remain as
+compatibility wrappers.
+
+### Fedora
+
+On Fedora, run the Fedora entry point instead. It sets up the host pieces that
+need root and that mise cannot own, then runs `workstation-bootstrap.sh` with
+the same arguments:
+
+```bash
+./fedora-dev-bootstrap.sh          # or: ./fedora-dev-bootstrap.sh --work
+```
+
+- RPM Fusion free and nonfree, and Steam.
+- On hosts with an NVIDIA GPU: the `akmod-nvidia` driver with CUDA libraries,
+  and the NVIDIA Container Toolkit with its CDI refresh units, so Podman can use
+  the GPU (`podman run --device nvidia.com/gpu=all ...`). With Secure Boot on,
+  the script creates the akmods signing key and queues it for MOK enrollment;
+  reboot once, choose "Enroll MOK", and enter the one-time password you set.
+
+Every step is safe to rerun.
+
+### Zsh
+
+Zsh is configured the same way everywhere with Antidote, as an opt-in step
+after the bootstrap:
+
+```bash
+./zsh-setup.sh
+```
+
+It installs [`dotfiles/zshrc`](dotfiles/zshrc) as `~/.zshrc` and
+[`dotfiles/zsh_plugins.txt`](dotfiles/zsh_plugins.txt) as
+`~/.zsh_plugins.txt`, backing up a differing file first, then clones Antidote
+and makes zsh the login shell. Put machine-specific settings and credentials in
+`~/.zshrc.local`, which the managed `~/.zshrc` sources. The Powerlevel10k
+prompt config stays per machine: run `p10k configure` where `~/.p10k.zsh` is
+missing.
 
 The ownership boundary is deliberate:
 
 - **Native host packages** provide the OS, kernel, GPU drivers, desktop,
   services, shared libraries, compilers, GUI applications, and bootstrap
   utilities. mise's bootstrap package layer selects apt, dnf, or brew entries
-  from the same manifest.
+  from the same manifest. Tools that read hardware state (btop, nvtop,
+  lm-sensors, smartmontools, nvme-cli) are native packages, not mise tools.
 - **mise** provides user-scoped runtimes and developer CLIs. Its canonical
   inventory is
   [`mise/workstation.toml`](mise/workstation.toml), which the bootstrap installs
