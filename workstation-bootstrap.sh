@@ -93,9 +93,10 @@ done
 "$mise_bin" bootstrap --yes "$@"
 
 # Installing the fragments is not enough: `mise bootstrap` generates a ~/.zshrc
-# that contains only its own activation block, and the source loop lives in
-# dotfiles/zshrc, which this script deliberately does not install. Add a small
-# managed block so fresh hosts actually load the fragments.
+# that contains only its own activation block, and the full dotfiles/zshrc is
+# installed only by the opt-in zsh-setup.sh. Add a small managed block so fresh
+# hosts actually load the fragments; dotfiles/zshrc carries the same block, so
+# a managed ~/.zshrc never gets a second copy.
 zshrc="${ZDOTDIR:-$HOME}/.zshrc"
 zshrc_marker='# >>> linux_setup zsh fragments >>>'
 touch "$zshrc"

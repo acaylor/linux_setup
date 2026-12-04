@@ -27,6 +27,13 @@ package_manager = "npm"
 "apt:xz-utils" = { os = "linux" }
 "apt:zsh" = { os = "linux" }
 
+# Tools that read hardware state come from the distribution, built against its
+# kernel, drivers, and udev rules, rather than from mise.
+"apt:btop" = { os = "linux" }
+"apt:lm-sensors" = { os = "linux" }
+"apt:nvme-cli" = { os = "linux" }
+"apt:smartmontools" = { os = "linux" }
+
 # Headers and libraries for complete Python source builds.
 "apt:libbz2-dev" = { os = "linux" }
 "apt:libffi-dev" = { os = "linux" }
@@ -57,6 +64,14 @@ package_manager = "npm"
 "dnf:util-linux" = { os = "linux" }
 "dnf:xz" = { os = "linux" }
 "dnf:zsh" = { os = "linux" }
+
+# Hardware-state readers, as above for Ubuntu. RPM Fusion, Steam, and the NVIDIA
+# driver and Container Toolkit are set up by fedora-dev-bootstrap.sh.
+"dnf:btop" = { os = "linux" }
+"dnf:lm_sensors" = { os = "linux" }
+"dnf:nvme-cli" = { os = "linux" }
+"dnf:nvtop" = { os = "linux" }
+"dnf:smartmontools" = { os = "linux" }
 
 # macOS host packages. These intentionally remain outside [tools] because they
 # provide shared libraries, media stacks, or long-running launchd services.
@@ -182,8 +197,6 @@ awscli = "latest"
 bat = "latest"
 # Scan Git repositories and files for leaked credentials.
 betterleaks = "latest"
-# The upstream artifact backend is Linux-only; macOS uses the formula above.
-btop = { version = "latest", os = ["linux"] }
 blender = "latest"
 cmake = "latest"
 ctop = "latest"

@@ -1,19 +1,24 @@
+# Managed by zsh-setup.sh from linux_setup/dotfiles/zshrc; edit it there.
+# Machine-specific settings and credentials belong in ~/.zshrc.local.
+
 # ---- p10k instant prompt (keep at top) ----
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
-if (( $+commands[mise] )); then
-  eval "$(mise activate zsh)"
-fi
+
+# The block below is the one `mise bootstrap` writes; keeping it verbatim here
+# stops mise from appending a second activation.
+# >>> mise:activate >>> managed by mise — do not edit between markers
+eval "$(mise activate zsh)"
+# <<< mise:activate <<<
 
 # ---- Antidote (fast plugin loading) ----
-# The bootstrap clones Antidote to ~/.antidote, not under $ZDOTDIR, and it is
-# absent until the repo phase has run at least once.
+# The bootstrap clones Antidote to ~/.antidote, not under $ZDOTDIR.
 if [[ -r "$HOME/.antidote/antidote.zsh" ]]; then
   source "$HOME/.antidote/antidote.zsh"
-  antidote load
+  antidote load "${ZDOTDIR:-$HOME}/.zsh_plugins.txt"
 fi
 
 # ---- Completion system (do this early) ----
@@ -26,11 +31,20 @@ else
   export EDITOR='nvim'
 fi
 
-# p10k config 
+# p10k config (per machine; create it with `p10k configure`)
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# fzf ships its shell integration on every platform mise supports.
-(( $+commands[fzf] )) && source <(fzf --zsh)
+# Prefer fzf's built-in integration; older Linux packages ship separate files.
+if (( $+commands[fzf] )); then
+  if _fzf_zsh_integration=$(fzf --zsh 2>/dev/null); then
+    eval "$_fzf_zsh_integration"
+  else
+    for _fzf_zsh_file in /usr/share/doc/fzf/examples/{key-bindings,completion}.zsh; do
+      [[ -r "$_fzf_zsh_file" ]] && source "$_fzf_zsh_file"
+    done
+  fi
+  unset _fzf_zsh_integration _fzf_zsh_file
+fi
 
 # ---- kubectl completion (cache it; don't exec kubectl every shell) ----
 KUBECTL_COMP_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/kubectl-completion.zsh"
@@ -40,7 +54,14 @@ if (( $+commands[kubectl] )) && [[ ! -f "$KUBECTL_COMP_CACHE" ]]; then
 fi
 [[ -r "$KUBECTL_COMP_CACHE" ]] && source "$KUBECTL_COMP_CACHE"
 
-# Load all .zsh files from ~/.config/zsh (in a stable order)
-for f in ~/.config/zsh/*.zsh(N); do
-  source "$f"
+# workstation-bootstrap.sh appends this block to any ~/.zshrc that lacks its
+# marker; keeping it verbatim here stops a second copy.
+# >>> linux_setup zsh fragments >>>
+# Managed by workstation-bootstrap.sh. Edit the fragments, not this block.
+for _linux_setup_fragment in "${XDG_CONFIG_HOME:-$HOME/.config}"/zsh/*.zsh(N); do
+  source "$_linux_setup_fragment"
 done
+unset _linux_setup_fragment
+# <<< linux_setup zsh fragments <<<
+
+[[ ! -r ~/.zshrc.local ]] || source ~/.zshrc.local
