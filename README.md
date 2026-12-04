@@ -28,14 +28,23 @@ the same arguments:
 ./fedora-dev-bootstrap.sh          # or: ./fedora-dev-bootstrap.sh --work
 ```
 
-- RPM Fusion free and nonfree, and Steam.
-- On hosts with an NVIDIA GPU: the `akmod-nvidia` driver with CUDA libraries,
-  and the NVIDIA Container Toolkit with its CDI refresh units, so Podman can use
-  the GPU (`podman run --device nvidia.com/gpu=all ...`). With Secure Boot on,
-  the script creates the akmods signing key and queues it for MOK enrollment;
-  reboot once, choose "Enroll MOK", and enter the one-time password you set.
+- RPM Fusion free and nonfree, and Steam (x86_64 only; RPM Fusion builds it
+  for no other architecture).
+- On hosts with a Turing or newer NVIDIA GPU: the `akmod-nvidia` driver with
+  CUDA libraries, and the NVIDIA Container Toolkit with its CDI refresh units,
+  so Podman can use the GPU (`podman run --device nvidia.com/gpu=all ...`).
+  With Secure Boot on, the script creates the akmods signing key and queues it
+  for MOK enrollment; reboot once, choose "Enroll MOK", and enter the one-time
+  password you set. If the running kernel's `kernel-devel` is unavailable, the
+  module is built at the next boot instead.
+- Older NVIDIA GPUs are left alone: the current driver supports Turing and
+  newer only. Maxwell and Pascal need RPM Fusion's `580xx` legacy branch,
+  installed by hand as described in its
+  [NVIDIA howto](https://rpmfusion.org/Howto/NVIDIA).
 
-Every step is safe to rerun.
+Every step is safe to rerun. `--help` changes nothing, and `--dry-run` prints
+the Fedora steps instead of running them before passing the flag on to
+`workstation-bootstrap.sh`.
 
 ### Zsh
 

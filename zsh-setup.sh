@@ -25,10 +25,17 @@ fi
 
 install_managed() {
   local source=$1 target=$2
-  if [[ -e $target ]] && ! cmp -s "$source" "$target"; then
+  # A matching file is left alone. This also covers a target that is a symlink
+  # into this checkout, which GNU install refuses to copy onto itself.
+  if cmp -s "$source" "$target"; then
+    return 0
+  fi
+  if [[ -e $target ]]; then
     cp -p "$target" "$target.before-zsh-setup.$stamp"
     printf 'Backed up %s to %s\n' "$target" "$target.before-zsh-setup.$stamp"
   fi
+  # Replace rather than write through a symlink that points somewhere else.
+  rm -f "$target"
   install -m 0644 "$source" "$target"
 }
 
@@ -37,7 +44,8 @@ install_managed "$script_dir/dotfiles/zsh_plugins.txt" "$zdotdir/.zsh_plugins.tx
 
 mkdir -p "$config_home/zsh"
 for fragment in "$script_dir"/dotfiles/config/zsh/*.zsh; do
-  install -m 0644 "$fragment" "$config_home/zsh/$(basename "$fragment")"
+  target="$config_home/zsh/$(basename "$fragment")"
+  cmp -s "$fragment" "$target" || install -m 0644 "$fragment" "$target"
 done
 
 # workstation-bootstrap.sh also declares this clone in [bootstrap.repos].
