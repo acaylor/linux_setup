@@ -46,6 +46,56 @@ Every step is safe to rerun. `--help` changes nothing, and `--dry-run` prints
 the Fedora steps instead of running them before passing the flag on to
 `workstation-bootstrap.sh`.
 
+### Profiling tools for non-workstation hosts
+
+A GPU inference box or other server does not need the whole workstation
+bootstrap. `ubuntu-profiling-tools.sh` installs only what benchmarking needs
+(`build-essential`, `fio`, `smartmontools`, `nvme-cli`, `lm-sensors`,
+`dmidecode`, `numactl`, `pciutils`), and with `--cuda` also Ubuntu's
+`nvidia-cuda-toolkit` and `cmake` for GPU tests and other CUDA builds.
+CUDA is installed without recommended packages, so the NVIDIA driver is left
+alone. It installs only what is missing, so a rerun asks for no password, and
+`--dry-run` changes nothing.
+
+To run it on a host that does not have this repository, copy it over and run it
+with a terminal for the sudo prompt. Piping the script into `ssh` does not work
+here, because its text and the password would share the same terminal input:
+
+```bash
+scp ubuntu-profiling-tools.sh HOST: && ssh -t HOST './ubuntu-profiling-tools.sh --cuda'
+```
+
+### llama.cpp on a Linux GPU host
+
+`ubuntu-llama-cpp.sh` installs a prebuilt llama.cpp release for x86_64 Linux in
+your home directory. It needs no root, no compiler and no CUDA toolkit, only the
+NVIDIA driver, because upstream ships Ubuntu CUDA builds with every release and
+the CUDA runtime libraries in a second archive that the script unpacks beside
+it.
+
+```bash
+./ubuntu-llama-cpp.sh                       # newest release that is at least 24 hours old, CUDA 12.8
+./ubuntu-llama-cpp.sh --tag b13053          # a specific release
+./ubuntu-llama-cpp.sh --backend vulkan      # or: cuda-13.5, cpu
+./ubuntu-llama-cpp.sh --dry-run             # resolve and print, download nothing
+```
+
+Each archive is checked against the SHA-256 that GitHub publishes for it, and
+nothing is installed on a mismatch. The default skips releases newer than 24
+hours, the same cooldown the mise config applies to llama.cpp on the Mac, so
+the Mac and the GPU host land on comparable builds. Releases install side by
+side in `~/.local/opt/llama.cpp/<tag>-<backend>/`; `current` points at the
+active one and `~/.local/bin` gets links to `llama-server`, `llama-cli`,
+`llama-bench`, `llama-quantize`, `llama-gguf-split` and `llama-perplexity`.
+Rolling back is `ln -sfn ~/.local/opt/llama.cpp/<old-release> ~/.local/opt/llama.cpp/current`.
+Each CUDA release is about 1.1 GB, and old ones stay until you delete their
+directories.
+
+`cuda-13.5` needs a driver that supports CUDA 13.5; `nvidia-smi` shows the
+highest CUDA version the installed driver supports, so check it before using
+that backend. Copy the script over with `scp` to use it on a host without this
+repository.
+
 ### Zsh
 
 Zsh is configured the same way everywhere with Antidote, as an opt-in step

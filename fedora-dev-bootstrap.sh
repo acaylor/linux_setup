@@ -115,7 +115,7 @@ case $nvidia_state in
     # MOK enrollment before the first driver build.
     step 'NVIDIA driver (akmod)'
     run sudo dnf install --assumeyes akmods mokutil openssl
-    if mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
+    if grep -q 'SecureBoot enabled' < <(mokutil --sb-state 2>/dev/null); then
       akmods_key=/etc/pki/akmods/certs/public_key.der
       if $dry_run; then
         printf 'would create the akmods signing key if missing and queue it for MOK enrollment if not enrolled\n'
