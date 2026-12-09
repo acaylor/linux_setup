@@ -113,7 +113,8 @@ bin_dir=$HOME/.local/bin
 # for the main archive, then the same three for the CUDA runtime archive (empty
 # for non-CUDA backends). python3 is only used to read the GitHub API reply.
 step "Resolving the llama.cpp release (backend: $backend)"
-resolved=$(python3 -I - "$backend" "$tag" "$min_age" <<'PY'
+resolved=$(
+  python3 -I - "$backend" "$tag" "$min_age" <<'PY'
 import json, os, re, sys, urllib.error, urllib.request
 from datetime import datetime, timedelta, timezone
 
