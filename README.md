@@ -46,6 +46,23 @@ Every step is safe to rerun. `--help` changes nothing, and `--dry-run` prints
 the Fedora steps instead of running them before passing the flag on to
 `workstation-bootstrap.sh`.
 
+### Git and rex
+
+Run these after the bootstrap (and after `zsh-setup.sh`, if you use it). Each
+is safe to rerun.
+
+```bash
+gh auth login && tea login add   # credentials first: the helpers depend on them
+./git-config.sh                  # identity, delta, Git LFS, credential helpers
+./debian-setup-rex.sh            # Ubuntu and Debian: rex from its apt repo
+./fedora-setup-rex.sh            # Fedora: rex from its dnf repo
+```
+
+- `git-config.sh` sets delta as the pager, installs the Git LFS filters, and
+  routes credentials for GitHub through `gh` and for every Gitea server listed
+  by `tea login list` through `tea`. The Gitea hosts come from tea, so no
+  private hostname is stored here.
+
 ### Profiling tools for non-workstation hosts
 
 A GPU inference box or other server does not need the whole workstation
