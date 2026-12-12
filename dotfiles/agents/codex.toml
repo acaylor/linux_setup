@@ -1,0 +1,6 @@
+# Shared top-level codex settings. agent-config.sh merges these keys into
+# ~/.codex/config.toml; tables such as [projects.*] and [hooks.*] stay per host.
+personality = "pragmatic"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "xhigh"
+approvals_reviewer = "auto_review"
