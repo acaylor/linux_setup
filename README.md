@@ -242,6 +242,27 @@ and back up local edits before applying the manifest. Removing a tool from the
 config does not mean its installed versions should be pruned; keep old versions
 until projects have been checked.
 
+### Clear rebuildable build caches
+
+`clean-build-caches.py` frees the space that dependency and build caches take
+in a source tree (`~/sourcecode` by default), for example before a backup or a
+move to another host. It is a dry run unless given `--apply`; `--list` prints
+every directory.
+
+```sh
+./clean-build-caches.py --list            # what would go, and what is kept and why
+./clean-build-caches.py --apply
+```
+
+A directory goes only when what stays behind rebuilds it: `node_modules` and
+framework output next to `package.json`, `target` next to `Cargo.toml` or
+`pom.xml`, a virtualenv next to a requirements file or `pyproject.toml`, and
+Python tool caches. Generic names (`build`, `dist`, `bin`, `vendor`, `.cache`)
+go only inside a git repository, when git ignores them and a build manifest
+sits next to them. Under `.terraform` only `providers/` and `modules/` go, so
+run `terraform init` before the next plan. Nothing is removed that holds a
+tracked file, a nested repository, Terraform state or tfvars.
+
 There are also some that can work on macOS.
 
 ### How to add color to outputs:
