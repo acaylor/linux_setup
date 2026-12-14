@@ -46,6 +46,22 @@ Every step is safe to rerun. `--help` changes nothing, and `--dry-run` prints
 the Fedora steps instead of running them before passing the flag on to
 `workstation-bootstrap.sh`.
 
+### Fonts
+
+The Ghostty and Zed configs use the DejaVuSansM and SauceCodePro Nerd Fonts.
+On macOS they are Homebrew casks in the manifest. Ubuntu and Fedora do not
+package Nerd Fonts, so on Linux `workstation-bootstrap.sh` runs
+`nerd-fonts.sh`, which installs them per user into
+`~/.local/share/fonts/NerdFonts/` from the official ryanoasis/nerd-fonts
+release at a pinned version, checked against the release's SHA-256 sums. It
+skips fonts already at that version and is skipped by a partial bootstrap
+(`--only` or `--skip`). To run it on its own:
+
+```bash
+./nerd-fonts.sh            # or --dry-run
+fc-list : family | grep -E 'DejaVuSansM Nerd Font Mono|SauceCodePro Nerd Font Mono'
+```
+
 ### Git and rex
 
 Run these after the bootstrap (and after `zsh-setup.sh`, if you use it). Each

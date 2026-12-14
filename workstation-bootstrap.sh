@@ -92,6 +92,23 @@ done
 
 "$mise_bin" bootstrap --yes "$@"
 
+# Nerd Fonts for the Ghostty and Zed configs. macOS gets them from the casks in
+# the manifest; Linux distributions do not package them, so nerd-fonts.sh
+# installs them per user. A partial run (--only or --skip) leaves fonts alone.
+if [[ $(uname -s) == Linux ]]; then
+  fonts_args=()
+  run_fonts=true
+  for arg in "$@"; do
+    case $arg in
+      -n | --dry-run) fonts_args=(--dry-run) ;;
+      --only | --only=* | --skip | --skip=*) run_fonts=false ;;
+    esac
+  done
+  if $run_fonts; then
+    "$script_dir/nerd-fonts.sh" "${fonts_args[@]}"
+  fi
+fi
+
 # Installing the fragments is not enough: `mise bootstrap` generates a ~/.zshrc
 # that contains only its own activation block, and the full dotfiles/zshrc is
 # installed only by the opt-in zsh-setup.sh. Add a small managed block so fresh
