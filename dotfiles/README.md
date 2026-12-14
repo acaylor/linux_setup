@@ -7,6 +7,10 @@ These are config files for applications that I use.
   source.
 - `my_configs.vim` is my customization for vim.
 - `tmux.conf` is my customization for tmux using another library.
+- `config/systemd/user/llama-server.service` and
+  `config/llama-server/models.ini.example` run `llama-server` on demand; this
+  repository is their source. See "Running llama-server on demand" in the
+  top-level README.
 
 ## Published app configs
 

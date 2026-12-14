@@ -1,0 +1,26 @@
+# llama-server in router mode, started by hand when a local model is wanted:
+#
+#   systemctl --user start llama-server   # serves http://127.0.0.1:8080
+#   systemctl --user stop llama-server    # frees the GPU
+#
+# The router loads the model a request names (its section name in models.ini)
+# and keeps one model loaded at a time. The router alone holds no VRAM.
+#
+# There is no [Install] section on purpose: the unit cannot be enabled, so
+# nothing starts at login, holds the GPU or blocks idle suspend.
+#
+# Model settings live in ~/.config/llama-server/models.ini, outside this
+# repository; dotfiles/config/llama-server/models.ini.example shows the format.
+# Change the flags below with `systemctl --user edit llama-server`.
+
+[Unit]
+Description=llama.cpp server, router mode (on demand)
+Documentation=https://github.com/ggml-org/llama.cpp/tree/master/tools/server
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/llama-server \
+  --host 127.0.0.1 \
+  --port 8080 \
+  --models-preset %h/.config/llama-server/models.ini \
+  --models-max 1

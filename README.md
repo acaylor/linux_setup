@@ -129,6 +129,45 @@ highest CUDA version the installed driver supports, so check it before using
 that backend. Copy the script over with `scp` to use it on a host without this
 repository.
 
+#### Running llama-server on demand
+
+On a workstation whose GPU also does other work, run `llama-server` only while
+you want a local model.
+[`llama-server.service`](dotfiles/config/systemd/user/llama-server.service) is a
+systemd user unit that runs `llama-server` in router mode on
+`127.0.0.1:8080`. It loads the model each request names and keeps one model
+loaded at a time. The unit has no `[Install]` section, so it cannot be enabled:
+nothing starts at login, holds VRAM or blocks idle suspend.
+
+```bash
+install -Dm644 dotfiles/config/systemd/user/llama-server.service ~/.config/systemd/user/llama-server.service
+install -Dm644 dotfiles/config/llama-server/models.ini.example ~/.config/llama-server/models.ini
+systemctl --user daemon-reload
+"${EDITOR:-vi}" ~/.config/llama-server/models.ini   # one [section] per model
+```
+
+[`models.ini.example`](dotfiles/config/llama-server/models.ini.example) shows
+the format. Each section is a model, and its name is what clients send as
+`"model"`. Keys are `llama-server` flags without the dashes, or their
+`LLAMA_ARG_*` names. Your real `models.ini` stays outside this repository.
+
+```bash
+systemctl --user start llama-server     # the router alone uses no VRAM
+curl -s 127.0.0.1:8080/v1/models        # the models in models.ini
+curl -s 127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model": "example-dense", "messages": [{"role": "user", "content": "hi"}]}'
+curl -s 127.0.0.1:8080/models/unload -H 'Content-Type: application/json' \
+  -d '{"model": "example-dense"}'      # free the VRAM, keep the server up
+systemctl --user stop llama-server      # stop everything and free the GPU
+journalctl --user -u llama-server -f    # logs
+```
+
+The first request for a model loads it, and a request for another model swaps
+it in. To change the flags in the unit (port, `--models-max`, or
+`--no-models-autoload` to load only through `POST /models/load`), use
+`systemctl --user edit llama-server` rather than editing the installed file.
+After editing `models.ini`, restart the unit.
+
 ### Zsh
 
 Zsh is configured the same way everywhere with Antidote, as an opt-in step
