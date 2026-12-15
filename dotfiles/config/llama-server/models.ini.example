@@ -1,0 +1,23 @@
+; Model presets for llama-server.service (llama-server in router mode).
+; Copy to ~/.config/llama-server/models.ini and replace the placeholders; the
+; real file stays outside this repository.
+;
+; Each [section] is one model, and its name is what clients send as "model".
+; Keys are llama-server flags without the leading dashes (ctx-size), their
+; short forms (c) or their environment names (LLAMA_ARG_CTX_SIZE). Use
+; absolute paths. The router sets host, port and alias itself.
+version = 1
+
+; Defaults for every model below; a model's own section overrides them.
+[*]
+ctx-size = 16384
+
+[example-dense]
+model = /path/to/models/example-dense-Q4_K_M.gguf
+
+; For a model split into shards, point at the first shard.
+[example-moe]
+model = /path/to/models/example-moe-Q4_K_M-00001-of-00002.gguf
+ctx-size = 65536
+; Keep the expert weights of the first N layers in system RAM to save VRAM.
+n-cpu-moe = 8
