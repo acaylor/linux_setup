@@ -90,6 +90,8 @@ for config in "$script_dir"/dotfiles/config/zsh/*.zsh; do
   install -m 0644 "$config" "$zsh_config_dir/$(basename "$config")"
 done
 
+install -m 0755 "$script_dir/update-llama-cpp.sh" "$HOME/.local/bin/update-llama-cpp.sh"
+
 "$mise_bin" bootstrap --yes "$@"
 
 # Nerd Fonts for the Ghostty and Zed configs. macOS gets them from the casks in

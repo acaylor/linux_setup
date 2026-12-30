@@ -129,10 +129,34 @@ highest CUDA version the installed driver supports, so check it before using
 that backend. Copy the script over with `scp` to use it on a host without this
 repository.
 
+### Building llama.cpp from source (macOS and Linux)
+
+When you want a native source build (Apple Silicon Metal on macOS, or CUDA,
+HIP, Vulkan, or CPU on Linux), `update-llama-cpp.sh` clones or fast-forwards
+`ggml-org/llama.cpp`, builds `llama-server` with `-DLLAMA_OPENSSL=ON` and
+`-DGGML_NATIVE=ON`, and symlinks `~/.local/bin/llama-server` to the build
+output. `workstation-bootstrap.sh` installs it to
+`~/.local/bin/update-llama-cpp.sh`, and both mise manifests track `cmake` and
+the OpenSSL development headers (`brew:openssl@3`, `apt:libssl-dev`,
+`dnf:openssl-devel`).
+
+```bash
+update-llama-cpp.sh                         # build latest master (auto-detects GPU backend)
+update-llama-cpp.sh b13792                  # pin a specific tag or commit
+LLAMA_CPP_BACKEND=vulkan update-llama-cpp.sh
+```
+
 #### Running llama-server on demand
 
-On a workstation whose GPU also does other work, run `llama-server` only while
-you want a local model.
+On macOS (or any interactive Zsh terminal on Linux),
+[`llama.zsh`](dotfiles/config/zsh/llama.zsh) provides `llamaup` and `llamadown`
+to run `llama-server` in foreground router mode on `127.0.0.1:8080` with
+`--models-max 1` and `--sleep-idle-seconds 600`. It loads
+`~/.config/llama-server/models.ini` when present (falling back to
+`~/.config/llama.cpp/presets.ini`, or `$LLAMA_PRESETS`).
+
+On a Linux workstation whose GPU also does other work, you can also run
+`llama-server` as a systemd user unit only while you want a local model.
 [`llama-server.service`](dotfiles/config/systemd/user/llama-server.service) is a
 systemd user unit that runs `llama-server` in router mode on
 `127.0.0.1:8080`. It loads the model each request names and keeps one model
